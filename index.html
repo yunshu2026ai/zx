@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#07050B" />
+<meta name="description" content="知行会 · AI 落地服务与资料合集" />
+<title>知行会｜AI 落地服务</title>
+<link rel="stylesheet" href="./styles_zx.css" />
+</head>
+<body class="zx-site" data-view="home">
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="返回首页">
+    <span class="brand-dot"></span>
+    <span class="brand-name">知行会</span>
+    <span class="brand-en">ZHI XING</span>
+  </a>
+  <a class="mobile-consult" href="#consult">在线咨询 <span class="arrow">↗</span></a>
+  <nav class="nav" aria-label="主导航">
+    <a href="#resources" data-nav="resources">资料合集</a>
+    <a href="#cases" data-nav="cases">案例合集</a>
+    <a href="#market" data-nav="market">AI超市</a>
+    <a href="#consult" data-nav="consult">在线咨询 <span class="arrow">↗</span></a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- 视图1：首页 -->
+  <section class="home" data-page="home" aria-labelledby="home-title">
+    <div class="hero" aria-hidden="true"></div>
+    <div class="home-inner">
+      <div class="intro">
+        <span class="eyebrow">ZHI XING · AI CLUB</span>
+        <h1 id="home-title"><span>AI落地，</span><span>认准知行会。</span></h1>
+        <!-- 副文案：业务场景已按用户确认改为 FDE 实施服务 + 企业 AI 落地 -->
+        <p>知行会的服务实践覆盖 FDE 实施服务、企业 AI 落地等业务场景。</p>
+      </div>
+      <div class="directory" aria-label="资料分区">
+        <a href="#resources" class="entry"><span class="entry-i">01 / DOCUMENTS</span><span class="entry-t">纸质资料区 <b>↗</b></span><span class="entry-n">手册、PDF 与专题文档</span></a>
+        <a href="#resources" class="entry"><span class="entry-i">02 / AI AGENTS</span><span class="entry-t">智能体体验 <b>↗</b></span><span class="entry-n">内容创作、经营与认知对练</span></a>
+        <a href="#market" class="entry"><span class="entry-i">03 / AI MARKET</span><span class="entry-t">AI超市 <b>↗</b></span><span class="entry-n">了解模式与合作路径</span></a>
+        <a href="#cases" class="entry"><span class="entry-i">04 / CASE STUDIES</span><span class="entry-t">客户案例 <b>↗</b></span><span class="entry-n">查看真实项目与阶段成果</span></a>
+      </div>
+      <div class="foot"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026105250号-1</a><span>© 知行会 · 杭州智体云数智能科技有限公司</span></div>
+    </div>
+  </section>
+
+  <!-- 视图2：资料合集（16条，已逐条确认保留） -->
+  <section class="resources" data-page="resources" hidden>
+    <div class="res-head"><span class="eyebrow">RESOURCE LIBRARY / 知行会</span><h2>资料合集</h2><p>从企业 AI 落地到内容增长，把方法做成能直接用的资料与工具。</p></div>
+    <div class="resource-grid" id="resourceGrid"></div>
+  </section>
+  <!-- 视图3：案例合集（6条，来源：FDE智能体落地实施服务.pdf） -->
+  <section class="resources cases" data-page="cases" hidden>
+    <div class="res-head"><span class="eyebrow">CASE STUDIES / 知行会</span><h2>客户案例</h2><p>从企业信息化到连锁经营，把智能体真正嵌进业务流程的落地实践。</p></div>
+    <div class="resource-grid" id="caseGrid"></div>
+  </section>
+  <!-- 视图4：AI超市咨询表单 -->
+  <section class="form-view" data-page="market" hidden>
+    <div class="form-view-inner">
+      <div class="form-copy">
+        <div class="service-art" aria-hidden="true"></div>
+        <span class="eyebrow">AI SUPERMARKET / FDE 1:1</span>
+        <h2><span>从你的业务出发，</span><span>找到合作路径。</span></h2>
+        <p>提交你的基本信息，我们会安排专门的 FDE 工程师与你一对一沟通，介绍 AI 超市的运转模式、适配路径与合作详情。</p>
+        <a class="textlink" href="./r/02.html">查看《AI超市落地手册》 <b>→</b></a>
+        <div class="signals"><span>模式介绍</span><span>场景判断</span><span>合作路径</span></div>
+      </div>
+      <form class="zx-form" id="marketForm" novalidate>
+        <div class="form-row">
+          <label>怎么称呼你<input name="name" required placeholder="请输入称呼" /></label>
+          <label>手机号码<input name="phone" type="tel" inputmode="numeric" required maxlength="11" placeholder="请输入手机号码" /></label>
+        </div>
+        <div class="form-row">
+          <label>客户类型
+            <select name="role" required>
+              <option value="">请选择</option>
+              <option>企业客户</option><option>个体创业者</option><option>AI服务商</option><option>渠道合作方</option><option>其他</option>
+            </select>
+          </label>
+          <label>公司或项目名称<input name="company" required placeholder="个人项目可填写项目名称" /></label>
+        </div>
+        <div class="form-row">
+          <label>所属行业<input name="industry" required placeholder="例如：教育、制造、咨询" /></label>
+          <label>最想了解的模式
+            <select name="interestMode" required>
+              <option value="">请选择</option>
+              <option>行业AI工具箱</option><option>行业定制平台</option><option>企业内部AI超市</option><option>区域渠道合作</option><option>暂时不确定</option>
+            </select>
+          </label>
+        </div>
+        <label>当前情况或想解决的问题<textarea name="question" required rows="4" placeholder="请简单说明你目前的业务、已有资源，以及最想了解的问题"></textarea></label>
+        <button class="submit-btn" type="submit"><span>提交 AI 超市咨询</span><b>↗</b></button>
+        <small class="form-note">提交即表示同意知行会使用你所填写的信息与你联系。相关信息仅用于本次咨询服务，不用于无关用途。</small>
+        <div class="form-status" id="marketStatus" role="status"></div>
+      </form>
+    </div>
+  </section>
+  <!-- 视图5：在线咨询表单 -->
+  <section class="form-view" data-page="consult" hidden>
+    <div class="form-view-inner">
+      <div class="form-copy">
+        <div class="service-art art-fde" aria-hidden="true"></div>
+        <span class="eyebrow">FDE · 一对一业务沟通</span>
+        <h2><span>免费预约</span><span>工程师咨询</span></h2>
+        <p>提交你的真实业务问题。初步沟通用于判断优先级与启动路径，不包含完整企业调研、详细实施方案或定制开发。</p>
+        <div class="signals"><span>业务诊断</span><span>路径判断</span><span>1:1 沟通</span></div>
+      </div>
+      <form class="zx-form" id="consultForm" novalidate>
+        <div class="form-row">
+          <label>怎么称呼你<input name="name" required placeholder="请输入称呼" /></label>
+          <label>公司 / 项目<input name="company" required placeholder="请输入公司或项目名称" /></label>
+        </div>
+        <label>你目前最想解决的业务问题<textarea name="question" required rows="4" placeholder="越具体越好，例如：销售跟进靠个人经验，老板看不到真实过程"></textarea></label>
+        <div class="form-row">
+          <label>你的角色
+            <select name="role" required>
+              <option value="">请选择</option>
+              <option>老板 / 创始人</option><option>个体创业者</option><option>核心决策人</option><option>项目负责人</option><option>团队成员</option>
+            </select>
+          </label>
+          <label>手机号码<input name="phone" type="tel" inputmode="numeric" required maxlength="11" placeholder="请输入手机号码" /></label>
+        </div>
+        <button class="submit-btn" type="submit"><span>提交初步问题</span><b>↗</b></button>
+        <small class="form-note">提交即表示同意知行会使用你所填写的信息与你联系。相关信息仅用于本次咨询服务，不用于无关用途。</small>
+        <div class="form-status" id="consultStatus" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- 资料详情弹窗 -->
+<div class="case-dialog" id="resDialog" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
+  <div class="case-dialog__mask" onclick="closeRes()"></div>
+  <div class="case-dialog__panel">
+    <button class="case-dialog__close" onclick="closeRes()" aria-label="关闭">×</button>
+    <div class="cd-head">
+      <div class="rd-cover"><small>ZHI XING / RESOURCE</small><strong id="rdTitle"></strong><span id="rdType"></span></div>
+      <div class="cd-meta"><span id="rdNo"></span><span id="rdNote"></span></div>
+    </div>
+    <div class="cd-body">
+      <p id="rdDesc" class="rd-desc"></p>
+      <div class="cd-block"><span class="cd-label">资料要点</span><ul id="rdDetail" class="rd-list"></ul></div>
+      <div class="cd-block"><span class="cd-label">适合谁</span><p id="rdAudience"></p></div>
+      <a class="rd-action" href="./contact/index.html" onclick="closeRes()">预约获取此资料 <b>→</b></a>
+      <p class="cd-note">说明：本文为站内全文，点资料卡直接阅读，不需要跳转官网。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 案例详情弹窗 -->
+<div class="case-dialog" id="caseDialog" hidden role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+  <div class="case-dialog__mask" onclick="closeCase()"></div>
+  <div class="case-dialog__panel">
+    <button class="case-dialog__close" onclick="closeCase()" aria-label="关闭">×</button>
+    <div class="cd-head">
+      <div class="cd-cover"><small>ZHI XING / CASE STUDY</small><strong id="cdName"></strong><span id="cdIndustry"></span></div>
+      <div class="cd-meta"><span id="cdNo"></span><span class="eyebrow">知行会 · 智能体落地实践</span></div>
+    </div>
+    <div class="cd-body">
+      <h2 id="cdTitle"></h2>
+      <div class="cd-block"><span class="cd-label">客户痛点</span><p id="cdPain"></p></div>
+      <div class="cd-block"><span class="cd-label">解决方案</span><p id="cdSolution"></p></div>
+      <div class="cd-block"><span class="cd-label">落地成果</span><p id="cdResult"></p></div>
+      <a class="rd-action" href="./delivery/index.html">查看交付方式 <b>→</b></a>
+      <p class="cd-note">说明：案例内容依据服务方案中的场景定位整理；完整案例与交付细节以官网官方信息为准。</p>
+    </div>
+  </div>
+</div>
+
+<script src="./app_zx.js?v=20261206e"></script>
+<script src="./cases_zx.js"></script>
+<script>
+(function(){
+  var sections=document.querySelectorAll('[data-page]');
+  var links=document.querySelectorAll('.nav a');
+  var map={'top':'home','documents':'resources','agents':'resources'};
+  function route(){
+    var h=(location.hash||'#top').slice(1);
+    var page=map[h]||h;
+    var found=false;
+    sections.forEach(function(s){var on=s.dataset.page===page;s.hidden=!on;if(on)found=true;});
+    if(!found){sections.forEach(function(s){s.hidden=s.dataset.page!=='home';});page='home';}
+    document.body.dataset.view=page;
+    links.forEach(function(a){a.classList.toggle('active',a.dataset.nav===page);});
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);route();
+
+  // 表单：本地校验通过后跳转官网业务诊断区（官网承接咨询）
+  var SITE='./contact/index.html';
+  function bindForm(id,statusId){
+    var f=document.getElementById(id);if(!f)return;
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var st=document.getElementById(statusId);st.className='form-status';
+      var bad=null;
+      Array.prototype.forEach.call(f.querySelectorAll('[required]'),function(el){
+        if(!el.value.trim()&&!bad)bad=el;
+      });
+      if(bad){st.textContent='请填写完整信息后再提交。';st.className='form-status err';bad.focus();return;}
+      var phone=f.querySelector('[name=phone]');
+      if(phone&&!/^1[3-9]\d{9}$/.test(phone.value.trim())){st.textContent='请输入 11 位有效手机号码。';st.className='form-status err';phone.focus();return;}
+      var payload={form:f.id,page:location.href};
+      Array.prototype.forEach.call(f.querySelectorAll('input,select,textarea'),function(el){if(el.name&&el.value.trim())payload[el.name]=el.value.trim();});
+      var btn=f.querySelector('.submit-btn');
+      if(btn)btn.disabled=true;
+      st.className='form-status';st.textContent='正在提交…';
+      window.open('https://www.zhitiyunshu.cn/zx/contact/index.html','_blank');
+      st.className='form-status ok';
+      st.textContent='本站为 GitHub 镜像，无法直接提交。已打开知行会官网登记页，请在那里填写并提交。';
+      if(btn)btn.disabled=false;
+    });
+  }
+  bindForm('marketForm','marketStatus');
+  bindForm('consultForm','consultStatus');
+})();
+</script>
+</body>
+</html>

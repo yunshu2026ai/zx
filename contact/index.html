@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07050B">
+<title>预约业务诊断｜知行会</title>
+<meta name="description" content="提交业务问题，预约一次一对一诊断。">
+<link rel="stylesheet" href="../detail.css">
+<style>
+.zx-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:8px 0 26px}
+.zx-form label{display:block;font-size:13px;color:#C9C2DC;margin-bottom:14px}
+.zx-form input,.zx-form select,.zx-form textarea{display:block;width:100%;margin-top:7px;background:#0B0816;border:1px solid var(--line);border-radius:9px;padding:12px 13px;color:var(--ink);font-size:15px;font-family:inherit;outline:none}
+.zx-form input:focus,.zx-form select:focus,.zx-form textarea:focus{border-color:var(--purple)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.submit-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;padding:15px;background:linear-gradient(100deg,var(--purple),#6D4DE0);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.form-note{display:block;margin-top:10px;font-size:12px;color:var(--muted);line-height:1.7}
+.form-status{margin-top:10px;font-size:13px;line-height:1.7}
+.form-status.ok{color:var(--cyan)}
+.form-status.err{color:#FF7A8A}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-dot"></span>知行会</a>
+  <a class="back" href="../index.html">← 返回专区</a>
+</header>
+<main class="wrap">
+
+<section class="hero"><div class="hero-inner"><div class="hero-txt">
+  <span class="eyebrow">ZHI XING / START A CONVERSATION</span>
+  <h1>预约一次业务诊断</h1>
+  <p class="desc">带上一个真实存在的业务流程问题。我们一起梳理现状、评估价值、明确边界，再决定下一步。</p>
+</div></div></section>
+<section class="body">
+  <div class="block"><span class="label">沟通怎么进行</span>
+    <ul class="list">
+      <li>第一步：提交你的业务问题与基本情况</li>
+      <li>第二步：工程师判断优先级与可行性，1 个工作日内回复</li>
+      <li>第三步：约 30 分钟一对一沟通，给出最小启动路径</li>
+    </ul>
+  </div>
+  <form class="zx-form" id="bookForm" novalidate>
+    <div class="row2">
+      <label>怎么称呼你<input name="称呼" required placeholder="请输入称呼"></label>
+      <label>公司 / 项目<input name="公司" required placeholder="请输入公司或项目名称"></label>
+    </div>
+    <div class="row2">
+      <label>你的角色
+        <select name="角色" required>
+          <option value="">请选择</option>
+          <option>老板 / 创始人</option><option>个体创业者</option><option>核心决策人</option><option>项目负责人</option><option>团队成员</option>
+        </select>
+      </label>
+      <label>手机号码<input name="手机" type="tel" inputmode="numeric" maxlength="11" required placeholder="11 位手机号码"></label>
+    </div>
+    <label>想了解的资料或方向<input name="意向" id="intent" placeholder="例如：某份资料、AI 超市、交付方式"></label>
+    <label>你目前最想解决的业务问题<textarea name="问题" rows="5" required placeholder="越具体越好，例如：销售跟进靠个人经验，老板看不到真实过程"></textarea></label>
+    <button class="submit-btn" type="submit"><span>提交登记信息</span><b>→</b></button>
+    <small class="form-note">提交后信息将直接进入登记系统，我们会根据你留下的手机号在 1 个工作日内联系你。信息仅用于本次咨询，不用于无关用途。</small>
+    <div class="form-status" id="bookStatus" role="status"></div>
+  </form>
+  <p class="note">知行会 · 杭州智体云数智能科技有限公司</p>
+  <div class="nav-next"><a href="../index.html#resources">← 资料合集</a><a href="../index.html#cases">案例合集 →</a></div>
+</section>
+</main>
+<footer class="foot wrap">
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026105250号-1</a>
+  <span>© 知行会 · 杭州智体云数智能科技有限公司</span>
+</footer>
+<script>
+(function(){
+  var f=document.getElementById('bookForm'), st=document.getElementById('bookStatus');
+  var q=new URLSearchParams(location.search), item=q.get('item');
+  if(item){var el=document.getElementById('intent'); if(el&&!el.value) el.value=item;}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var bad=null;
+    Array.prototype.forEach.call(f.querySelectorAll('[required]'),function(el){if(!el.value.trim()&&!bad)bad=el;});
+    if(bad){st.className='form-status err';st.textContent='请填写完整信息后再提交。';bad.focus();return;}
+    var phone=f.querySelector('[name="手机"]');
+    if(phone&&!/^1[3-9]\d{9}$/.test(phone.value.trim())){st.className='form-status err';st.textContent='请输入 11 位有效手机号码。';phone.focus();return;}
+    var payload={form:f.id,page:location.href};
+    Array.prototype.forEach.call(f.querySelectorAll('input,select,textarea'),function(el){
+      if(el.name&&el.value.trim()) payload[el.name]=el.value.trim();
+    });
+    var btn=f.querySelector('.submit-btn');
+    if(btn) btn.disabled=true;
+    st.className='form-status';
+    st.textContent='正在提交…';
+    var u='https://www.zhitiyunshu.cn/zx/contact/index.html'+(item?'?item='+encodeURIComponent(item):'');
+    window.open(u,'_blank');
+    st.className='form-status ok';
+    st.textContent='本站为 GitHub 镜像，无法直接登记。已打开知行会官网登记页，请在那里填写并提交。';
+    if(btn) btn.disabled=false;
+  });
+})();
+</script>
+</body>
+</html>

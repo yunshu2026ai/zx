@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07050B">
+<title>日更神器 · 今天发什么｜知行会</title>
+<meta name="description" content="填一句今天的素材，生成三条选题、一段朋友圈文案、一条 60 秒口播和三条评论引导。站内直接用，无需登录。">
+<link rel="stylesheet" href="./tools.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-dot"></span>知行会</a>
+  <a class="back" href="../index.html#resources">← 返回资料合集</a>
+</header>
+
+<main class="wrap">
+  <section class="thead">
+    <span class="eyebrow">ZHI XING / TOOL · 04 / 16</span>
+    <h1>日更神器</h1>
+    <p>不用想"今天发什么"。把你今天遇到的一件事写进去，它给你三条选题、一段文案、一条口播和三条评论引导。</p>
+    <div class="tags"><span class="tag cy">站内直接用</span><span class="tag">无需登录</span><span class="tag">不上传任何数据</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>先填三件事</h2>
+
+    <div class="field">
+      <label>你是谁 / 做什么的<i>越具体越好，比如"给工厂做设备联网"</i></label>
+      <input type="text" id="role" placeholder="例：给中小工厂做设备联网和巡检系统" maxlength="40">
+    </div>
+
+    <div class="field">
+      <label>今天的一个素材<i>一句真事：客户说的一句话、你看到的一个场景、刚踩的一个坑</i></label>
+      <textarea id="seed" placeholder="例：客户说老设备不敢停，一停就断货，所以宁愿养三个人盯着" maxlength="120"></textarea>
+    </div>
+
+    <div class="field">
+      <label>核心词<i>建议填，2-6 个字。不填会自动从素材里取</i></label>
+      <input type="text" id="kw" placeholder="例：老设备" maxlength="12">
+    </div>
+
+    <div class="field">
+      <label>发在哪</label>
+      <div class="chips" id="plat">
+        <button type="button" class="chip on" data-v="douyin">抖音 / 视频号</button>
+        <button type="button" class="chip" data-v="moments">朋友圈</button>
+        <button type="button" class="chip" data-v="mp">公众号</button>
+        <button type="button" class="chip" data-v="xhs">小红书</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>说话的调子</label>
+      <div class="chips" id="tone">
+        <button type="button" class="chip on" data-v="direct">直接</button>
+        <button type="button" class="chip" data-v="soft">温和</button>
+        <button type="button" class="chip" data-v="sharp">犀利</button>
+      </div>
+    </div>
+
+    <button class="btn" id="go">生成今天的内容 <span>→</span></button>
+    <p class="hint">全部在你自己浏览器里计算，不联网、不上传、不记录。刷新就没了，想留就复制走。</p>
+  </section>
+
+  <section class="out" id="out" hidden>
+    <div class="out-head">
+      <h2>今天可以这么发</h2>
+      <button class="btn ghost" id="again">换一批说法</button>
+    </div>
+    <div id="cards"></div>
+    <p class="note-line">内容由本地模板生成，只提供结构和措辞参考。事实、数字、案例请你自己核对后再发。</p>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026105250号-1</a>
+  <span>© 知行会 · 杭州智体云数智能科技有限公司</span>
+</footer>
+
+<script>
+(function(){
+  var plat='douyin', tone='direct', round=0;
+
+  function bindChips(id, cb){
+    var box=document.getElementById(id);
+    box.addEventListener('click', function(e){
+      var b=e.target.closest('.chip'); if(!b) return;
+      box.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); cb(b.dataset.v);
+    });
+  }
+  bindChips('plat', function(v){plat=v;});
+  bindChips('tone', function(v){tone=v;});
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function pick(arr,n){return arr[(n>>>0)%arr.length];}
+
+  function clean(s){ return (s||'').replace(/\s+/g,' ').replace(/[。！？；，、]+$/,'').trim(); }
+
+  function autoKw(seed, role){
+    var s = (seed||'').replace(/^[\s，,。.、]+/,'');
+    // 去掉"客户说""老板跟我讲"这类说话人前缀
+    s = s.replace(/^(我|客户|老板|对方|他|她|朋友|同事|有个客户|一个客户|一个老板)(说|讲|问|提到|跟我讲|跟我说|告诉我)[，,：:\s]*/,'');
+    // 去掉连接词开头
+    s = s.replace(/^(所以|因为|但是|不过|其实|后来|结果|然后|现在|今天|昨天)[，,：:\s]*/,'');
+    // 取第一个停顿前的部分
+    var m = s.split(/[，,。.；;！!？?、\s]/)[0] || '';
+    m = m.replace(/^(这个|那个|一个|一种)/,'');
+    if(m.length>8) m = m.slice(0,8);
+    if(m.length<2) m = (role||'').replace(/^(给|帮|为)/,'').slice(0,6) || '这件事';
+    return m;
+  }
+
+  function gen(){
+    var role=clean(document.getElementById('role').value);
+    var seed=clean(document.getElementById('seed').value);
+    var kw=clean(document.getElementById('kw').value) || autoKw(seed, role);
+    if(!role || !seed){ alert('先把"你是谁"和"今天的素材"填上'); return; }
+
+    var n = seed.length + role.length + round*7 + plat.length + tone.length;
+    round++;
+
+    var s = seed.replace(/[。！？]$/,'');
+    var q = '「' + s + '」';
+
+    /* ---------- 1. 选题 ---------- */
+    var topicSets = [
+      [q+'——这句话我记了很久',
+       '关于'+kw+'，大家习惯的做法可能正好反了',
+       '同样的钱，花在换新上，和花在让它别停上，是两件事'],
+      [kw+'这件事，最容易被忽略的不是技术，是账',
+       '我算过一笔账：'+kw+'真正吃掉的，不只是钱',
+       '客户不是不想改，是算完账觉得不划算'],
+      ['别急着解决'+kw+'，先看它为什么会变成问题',
+       '真正的问题，通常不在「'+kw+'」身上',
+       '最省钱的改法，通常是最不像"改造"的那种']
+    ];
+
+    /* ---------- 2. 文案 ---------- */
+    var hook = {
+      direct: s + '。',
+      soft: '前两天听到一句话，' + s + '。',
+      sharp: s + '。这句话，大部分人听完就过去了。'
+    }[tone];
+
+    var body = {
+      direct: '这句话里没有抱怨，只有一个已经被接受的现实：\n\n' +
+              '他们不是不知道要改，是改的成本比忍的成本高。\n\n' +
+              '所以真正要解决的，不是「' + kw + '」这件事，是"改了之后不能停"。\n\n' +
+              '把这两件事分开看，方案就出来了。',
+      soft: '我后来想了一下，这句话里其实没有抱怨。\n\n' +
+            '他们不是不想改，是算过账：改的成本，比继续忍的成本高。\n\n' +
+            '所以问题可能不在「' + kw + '」，而在"改了之后会不会停"上。\n\n' +
+            '这两件事分开看，思路会清楚很多。',
+      sharp: '注意，他没有说"设备太老"。\n\n' +
+             '他说的是"不敢停"。\n\n' +
+             '这两个字差着一整套方案：一个要花钱换，一个只要想办法不停。\n\n' +
+             '大部分方案死在第一个理解上。'
+    }[tone];
+
+    var tail = {
+      direct: '你现在是"想改"还是"不敢停"？这两个问题，解法完全不一样。',
+      soft: '如果你也遇到过类似的情况，可以说说你当时是怎么处理的。',
+      sharp: '先别问多少钱。先问一句：你停得起吗？'
+    }[tone];
+
+    var copyText = '';
+    if(plat==='moments'){
+      copyText = hook + '\n\n' + body.split('\n\n').slice(0,3).join('\n\n') + '\n\n' + tail;
+    }else if(plat==='mp'){
+      copyText = '标题：' + pick(topicSets[0], n) + '\n\n' +
+        '导语：' + hook + '\n\n' +
+        '一、先把问题说准\n' + body.split('\n\n')[1] + '\n\n' +
+        '二、真正的卡点在哪\n' + body.split('\n\n')[2] + '\n\n' +
+        '三、可以怎么试\n' + tail + '\n\n' +
+        '（正文约 600-900 字，中间补一个你自己的真实案例，带具体数字。）';
+    }else if(plat==='xhs'){
+      copyText = pick(topicSets[0], n) + '\n\n' + hook + '\n\n' +
+        body.split('\n\n').slice(0,4).join('\n\n') + '\n\n' + tail + '\n\n' +
+        '#AI落地 #' + kw + ' #企业服务';
+    }else{
+      copyText = hook + '\n\n' + body + '\n\n' + tail;
+    }
+
+    /* ---------- 3. 口播 ---------- */
+    var script = [
+      ['0-3 秒｜钩子', hook],
+      ['3-15 秒｜说出他的处境', {
+        direct: '你现在的处理方式，大概率是：加人盯着、定期保养、坏了再修。\n这三件事都在做，但账没人算过。',
+        soft: '我猜你现在的做法，应该是加人盯着、按时保养、坏了再修。\n这些都在做，只是很少有人把这三笔账加在一起看。',
+        sharp: '加人盯着、定期保养、坏了再修。\n三件事都在做，但没有一件是冲着"别停"去的。'
+      }[tone]],
+      ['15-40 秒｜给方法 + 一个真案例', {
+        direct: '做法其实很简单：先不换设备，先装采集。\n把每台机器的运行状态接出来，哪台要出问题，提前两天就知道。\n我做过一个厂，两百多台老机器，一台没换，故障响应从两天压到两小时。\n（换成你自己的案例和数字）',
+        soft: '一个相对省事的做法是：先不急着换设备，先把运行状态采出来。\n哪台机器要出问题，提前一两天能看出来。\n我之前接触过一个厂，两百多台老机器一台没换，响应时间从两天变成两小时。\n（这里换成你自己的案例）',
+        sharp: '别换设备。先装采集。\n两百台老机器，一台没动，故障响应从两天变两小时。\n不是设备变新了，是你终于知道它什么时候要坏。\n（换成你自己的数字）'
+      }[tone]],
+      ['40-60 秒｜收口 + 一个动作', tail + '\n（引导语放在评论区，不要在口播里喊关注）']
+    ];
+
+    var scriptText = script.map(function(x){ return '【'+x[0]+'】\n'+x[1]; }).join('\n\n');
+
+    /* ---------- 4. 评论引导 ---------- */
+    var cmts = [
+      '评论区打「' + kw + '」，我把这套采集清单发你。',
+      '你们厂现在是怎么盯设备的？人工还是系统？说说看。',
+      '有个问题想问你：如果只能改一个地方，你会先改哪？'
+    ].join('\n');
+
+    render([
+      ['今日三个选题（挑一个发，别都发）', pick(topicSets, n).map(function(t,i){return (i+1)+'. '+t;}).join('\n\n')],
+      ['正文 / 朋友圈文案（' + ({douyin:'抖音 / 视频号',moments:'朋友圈',mp:'公众号',xhs:'小红书'}[plat]) + '）', copyText],
+      ['60 秒口播脚本', scriptText],
+      ['评论区引导（选一条，别三条都用）', cmts]
+    ]);
+  }
+
+  function render(blocks){
+    var box=document.getElementById('cards');
+    box.innerHTML = blocks.map(function(b){
+      return '<div class="card"><div class="card__h"><b>'+esc(b[0])+'</b>'+
+        '<button class="cp" type="button">复制</button></div>'+
+        '<div class="card__b">'+esc(b[1])+'</div></div>';
+    }).join('');
+    box.querySelectorAll('.card').forEach(function(card){
+      var btn=card.querySelector('.cp');
+      btn.addEventListener('click', function(){
+        var t=card.querySelector('.card__b').innerText;
+        navigator.clipboard.writeText(t).then(function(){
+          btn.textContent='已复制'; setTimeout(function(){btn.textContent='复制';},1400);
+        });
+      });
+    });
+    document.getElementById('out').hidden=false;
+    document.getElementById('out').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.getElementById('go').addEventListener('click', gen);
+  document.getElementById('again').addEventListener('click', gen);
+})();
+</script>
+</body>
+</html>

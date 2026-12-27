@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07050B">
+<title>提示词工厂 · 把模糊需求变成可执行指令｜知行会</title>
+<meta name="description" content="选场景、填四件事，生成一段结构完整的提示词：角色、背景、任务、约束、输出格式、自检。站内直接用。">
+<link rel="stylesheet" href="./tools.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-dot"></span>知行会</a>
+  <a class="back" href="../index.html#resources">← 返回资料合集</a>
+</header>
+
+<main class="wrap">
+  <section class="thead">
+    <span class="eyebrow">ZHI XING / TOOL · 05 / 16</span>
+    <h1>提示词工厂</h1>
+    <p>你脑子里那句话太模糊，AI 只能给你正确的废话。把它拆成六段：角色、背景、任务、约束、格式、自检。</p>
+    <div class="tags"><span class="tag cy">站内直接用</span><span class="tag">无需登录</span><span class="tag">生成即可复制</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>第一步：这是哪一类活</h2>
+    <div class="chips" id="scene">
+      <button type="button" class="chip on" data-v="content">写内容</button>
+      <button type="button" class="chip" data-v="sales">谈客户</button>
+      <button type="button" class="chip" data-v="analysis">做分析</button>
+      <button type="button" class="chip" data-v="plan">写方案</button>
+      <button type="button" class="chip" data-v="team">带团队</button>
+      <button type="button" class="chip" data-v="assist">当助理</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>第二步：填四件事</h2>
+
+    <div class="field">
+      <label>你要它干什么<i>一句话，动词开头。别写"帮我优化一下"</i></label>
+      <textarea id="task" placeholder="例：把我这周的客户拜访记录整理成一份周报，给老板看" maxlength="150"></textarea>
+    </div>
+
+    <div class="field">
+      <label>你是谁 / 你的处境<i>AI 需要知道你的位置，才知道什么该说什么不该说</i></label>
+      <input type="text" id="me" placeholder="例：做工业设备服务的小公司老板，团队 8 个人" maxlength="60">
+    </div>
+
+    <div class="field">
+      <label>结果给谁看<i>自己看 / 客户 / 老板 / 团队，要求完全不同</i></label>
+      <input type="text" id="to" placeholder="例：我自己 / 客户老板 / 团队同事" maxlength="40">
+    </div>
+
+    <div class="field">
+      <label>有什么限制<i>不能做什么、必须包含什么、有什么忌讳</i></label>
+      <textarea id="limit" placeholder="例：不要写成汇报体；不要出现「赋能」「闭环」；必须包含具体数字；不超过一页" maxlength="150"></textarea>
+    </div>
+
+    <div class="field">
+      <label>想要什么形式</label>
+      <div class="chips" id="fmt">
+        <button type="button" class="chip on" data-v="list">分条清单</button>
+        <button type="button" class="chip" data-v="para">成段文字</button>
+        <button type="button" class="chip" data-v="table">表格</button>
+        <button type="button" class="chip" data-v="step">分步骤</button>
+      </div>
+    </div>
+
+    <button class="btn" id="go">生成提示词 <span>→</span></button>
+    <p class="hint">生成的是"结构"，不是"答案"。结构对了，你在任何模型里都能用；结构不对，换模型也没用。</p>
+  </section>
+
+  <section class="out" id="out" hidden>
+    <div class="out-head">
+      <h2>拿去直接用</h2>
+      <button class="btn ghost" id="again">换个写法</button>
+    </div>
+    <div id="cards"></div>
+    <p class="note-line">提示词里带【】的地方，是还需要你自己补的。补得越具体，输出越有用。</p>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026105250号-1</a>
+  <span>© 知行会 · 杭州智体云数智能科技有限公司</span>
+</footer>
+
+<script>
+(function(){
+  var scene='content', fmt='list', round=0;
+  function bindChips(id, cb){
+    var box=document.getElementById(id);
+    box.addEventListener('click', function(e){
+      var b=e.target.closest('.chip'); if(!b) return;
+      box.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); cb(b.dataset.v);
+    });
+  }
+  bindChips('scene', function(v){scene=v;});
+  bindChips('fmt', function(v){fmt=v;});
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function clean(s){ return (s||'').replace(/\s+/g,' ').trim(); }
+
+  var ROLE = {
+    content:'一位做了十年内容的老编辑，擅长把专业的事讲成人话',
+    sales:'一位带过销售团队的业务负责人，擅长在不让客户反感的前提下把事谈成',
+    analysis:'一位做经营分析的老手，擅长从一堆杂数据里找出真正该看的那三个数',
+    plan:'一位做了多年交付的项目负责人，擅长把模糊需求拆成能验收的步骤',
+    team:'一位带过小团队的管理者，擅长把任务说清楚、把标准定明白',
+    assist:'一位做事利落的总助，擅长把杂乱的信息整理成能直接用的东西'
+  };
+  var FMT = {
+    list:'用分条清单，每条一行，不超过 25 字，按重要程度排序',
+    para:'用成段文字，每段不超过 4 行，不用小标题',
+    table:'用表格，两到四列，列名要让人一眼看懂',
+    step:'按步骤写，每步包含：做什么、谁做、做到什么算完成'
+  };
+  var FMT_NAME = {list:'分条清单',para:'成段文字',table:'表格',step:'分步骤'};
+  var SCENE_NAME = {content:'写内容',sales:'谈客户',analysis:'做分析',plan:'写方案',team:'带团队',assist:'当助理'};
+
+  var TASK_EXTRA = {
+    content:'先把结论放在第一句，再展开。不要铺垫，不要"随着……的发展"。',
+    sales:'先处理对方的顾虑，再谈方案。不要一上来介绍产品，不要用"我们致力于"。',
+    analysis:'先给结论，再给依据。每个结论后面必须跟一个数字或一个具体事实。',
+    plan:'每一步都要能验收。写清楚：交付物是什么、什么标准算合格、卡住了找谁。',
+    team:'任务要具体到"谁、什么时候、做到什么程度"。不要用"尽快""抓紧"这类词。',
+    assist:'按重要性排序，把需要我拍板的事单独列出来。不要替我下结论。'
+  };
+
+  var LIMIT_DEFAULT = {
+    content:'不要用"赋能""闭环""抓手""生态"；不要承诺效果；不要用绝对化表述',
+    sales:'不要贬低同行；不要制造虚假稀缺；不要承诺无法兑现的结果',
+    analysis:'不要编数字；算不出来的标"待确认"；不要用"显著提升"这类模糊说法',
+    plan:'不要写"视情况而定"；不要给超过三个选项；不要省略验收标准',
+    team:'不要说"要有责任心"这类评价；不要一次布置超过三件事',
+    assist:'不要替我做决定；不要漏掉待办；不要写客套话'
+  };
+
+  function gen(){
+    var task=clean(document.getElementById('task').value);
+    var me=clean(document.getElementById('me').value);
+    var to=clean(document.getElementById('to').value) || '我自己';
+    var limit=clean(document.getElementById('limit').value);
+    if(!task){ alert('先写清楚"你要它干什么"'); return; }
+    round++;
+
+    var role = ROLE[scene];
+    var lines = [];
+    lines.push('你是' + role + '。');
+    lines.push('');
+    lines.push('【背景】');
+    lines.push(me ? ('我是' + me + '。') : '我的情况：【补一句你的身份和处境】');
+    lines.push('这份东西的读者是：' + to + '。');
+    lines.push('');
+    lines.push('【任务】');
+    lines.push(task + '。');
+    lines.push(TASK_EXTRA[scene]);
+    lines.push('');
+    lines.push('【约束】');
+    lines.push('- ' + (limit || LIMIT_DEFAULT[scene]));
+    lines.push('- 只输出结果，不要解释你是怎么想的，不要加开场白和总结语');
+    lines.push('- 如果信息不够，先问我三个问题，不要自己编');
+    lines.push('');
+    lines.push('【输出格式】');
+    lines.push(FMT[fmt] + '。');
+    lines.push('');
+    lines.push('【交给我之前，你自己检查一遍】');
+    lines.push('1. 有没有一句是"换个行业也成立"的空话？有就删掉');
+    lines.push('2. 有没有哪个结论没有依据？有就补上，补不上就标"待确认"');
+    lines.push('3. 我拿到这份东西，能不能直接用它做决定或直接发出去？');
+
+    var prompt = lines.join('\n');
+
+    var boost = [
+      '如果我的需求里有前后矛盾的地方，先指出来，再动手。',
+      '给我两个版本：一个保守的，一个激进的，并说明差别在哪。',
+      '做完之后，用三句话告诉我：这份东西最容易被挑毛病的地方在哪。'
+    ].map(function(x,i){return (i+1)+'. '+x;}).join('\n');
+
+    var warn = {
+      content:'最常见的错：把"写内容"写成"写作文"。你要的是能发出去的东西，不是结构完整的文章。',
+      sales:'最常见的错：把"谈客户"写成"介绍产品"。客户不关心你有什么，只关心他的问题能不能解决。',
+      analysis:'最常见的错：让它"分析一下"，结果给你一堆正确的废话。分析必须有具体数字撑着。',
+      plan:'最常见的错：方案写得漂亮但没法验收。没有验收标准的方案，最后一定扯皮。',
+      team:'最常见的错：任务布置完，对方不知道做到什么程度算好。标准要先于任务。',
+      assist:'最常见的错：让它替你做判断。助理可以整理、可以提醒，但拍板必须是你。'
+    }[scene];
+
+    render([
+      ['完整提示词（直接复制到任何模型里）', prompt],
+      ['想让它更好，可以再加这三句', boost],
+      ['这类活最容易错的地方', warn]
+    ]);
+  }
+
+  function render(blocks){
+    var box=document.getElementById('cards');
+    box.innerHTML = blocks.map(function(b){
+      return '<div class="card"><div class="card__h"><b>'+esc(b[0])+'</b>'+
+        '<button class="cp" type="button">复制</button></div>'+
+        '<div class="card__b">'+esc(b[1])+'</div></div>';
+    }).join('');
+    box.querySelectorAll('.card').forEach(function(card){
+      var btn=card.querySelector('.cp');
+      btn.addEventListener('click', function(){
+        var t=card.querySelector('.card__b').innerText;
+        navigator.clipboard.writeText(t).then(function(){
+          btn.textContent='已复制'; setTimeout(function(){btn.textContent='复制';},1400);
+        });
+      });
+    });
+    document.getElementById('out').hidden=false;
+    document.getElementById('out').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.getElementById('go').addEventListener('click', gen);
+  document.getElementById('again').addEventListener('click', gen);
+})();
+</script>
+</body>
+</html>

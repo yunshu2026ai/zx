@@ -1,0 +1,92 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s -o /dev/null -w "pages api: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
+            -d '{"source":{"branch":"main","path":"/"}}' || true
+
+      - name: Mirror site files
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request
+
+          BASE = 'https://www.zhitiyunshu.cn/zx/'
+          paths = [
+              'index.html', 'styles_zx.css', 'app_zx.js', 'cases_zx.js', 'detail.css', 'reader.css',
+              'poster_purple.webp', 'poster_purple.png',
+              'contact/index.html', 'delivery/index.html',
+              'tools/daily.html', 'tools/prompt.html', 'tools/tools.css',
+          ] + ['r/%02d.html' % i for i in range(1, 17)]
+
+          hdr = {'User-Agent': 'Mozilla/5.0'}
+          for p in paths:
+              d = os.path.dirname(p)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              req = urllib.request.Request(BASE + p, headers=hdr)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  open(p, 'wb').write(r.read())
+
+          patch = """<script>
+          (function(){
+            document.addEventListener('submit',function(e){
+              var f=e.target;
+              if(!f||f.tagName!=='FORM'||!f.classList.contains('zx-form'))return;
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              window.open('https://www.zhitiyunshu.cn/zx/contact/index.html','_blank');
+              var st=f.querySelector('.form-status');
+              if(st){st.className='form-status ok';st.textContent='本站为 GitHub 镜像，无法直接提交。已打开知行会官网登记页，请在那里填写并提交。';}
+            },true);
+          })();
+          </script>
+          """
+          for p in ['index.html', 'contact/index.html']:
+              s = open(p, encoding='utf-8').read()
+              if 'zx-form' in s and 'stopImmediatePropagation' not in s:
+                  s = s.replace('</body>', patch + '</body>')
+                  open(p, 'w', encoding='utf-8').write(s)
+
+          readme = """# 知行会 · 资料合集
+
+站点地址：https://yunshu2026ai.github.io/zx/
+
+内容来自 https://www.zhitiyunshu.cn/zx/ ，由 GitHub Actions 每日自动同步。
+"""
+          open('README.md', 'w', encoding='utf-8').write(readme)
+          print('mirrored', len(paths), 'files')
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "sync site from zhitiyunshu.cn/zx [skip ci]"
+            git push
+          fi
