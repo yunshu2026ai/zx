@@ -69,12 +69,14 @@ jobs:
                   s = s.replace('</body>', patch + '</body>')
                   open(p, 'w', encoding='utf-8').write(s)
 
-          readme = """# 知行会 · 资料合集
-
-站点地址：https://yunshu2026ai.github.io/zx/
-
-内容来自 https://www.zhitiyunshu.cn/zx/ ，由 GitHub Actions 每日自动同步。
-"""
+          readme = "\n".join([
+              "# 知行会 · 资料合集",
+              "",
+              "站点地址：https://yunshu2026ai.github.io/zx/",
+              "",
+              "内容来自 https://www.zhitiyunshu.cn/zx/ ，由 GitHub Actions 每日自动同步。",
+              "",
+          ])
           open('README.md', 'w', encoding='utf-8').write(readme)
           print('mirrored', len(paths), 'files')
           PY
