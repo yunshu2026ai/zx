@@ -89,12 +89,36 @@
     if(btn) btn.disabled=true;
     st.className='form-status';
     st.textContent='正在提交…';
-    var u='https://www.zhitiyunshu.cn/zx/contact/index.html'+(item?'?item='+encodeURIComponent(item):'');
-    window.open(u,'_blank');
-    st.className='form-status ok';
-    st.textContent='本站为 GitHub 镜像，无法直接登记。已打开知行会官网登记页，请在那里填写并提交。';
-    if(btn) btn.disabled=false;
+    fetch('../api/lead',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(function(r){return r.json();}).then(function(res){
+      if(res&&res.ok){
+        f.reset();
+        st.className='form-status ok';
+        st.textContent='已提交，我们会在 1 个工作日内联系你。';
+      }else{
+        throw new Error((res&&res.msg)||'提交失败');
+      }
+    }).catch(function(err){
+      st.className='form-status err';
+      st.textContent='提交失败：'+err.message+'。请稍后重试。';
+    }).finally(function(){ if(btn) btn.disabled=false; });
   });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('submit',function(e){
+    var f=e.target;
+    if(!f||f.tagName!=='FORM'||!f.classList.contains('zx-form'))return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.open('https://www.zhitiyunshu.cn/zx/contact/index.html','_blank');
+    var st=f.querySelector('.form-status');
+    if(st){st.className='form-status ok';st.textContent='本站为 GitHub 镜像，无法直接提交。已打开知行会官网登记页，请在那里填写并提交。';}
+  },true);
 })();
 </script>
 </body>
